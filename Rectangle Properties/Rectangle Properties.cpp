@@ -1,179 +1,147 @@
 // Rectangle Properties.cpp : This file contains the 'main' function. Program execution begins and ends there.
 /* 
-   Rectangle Properties Program
+   Safe Driving Area Program
    Summary:
-   This program will ask for the length and width of a rectangle then calculate the perimeter and area, then displays results,
-   repeating until user quits.
-
-   Perimeter Formula:
-   Perimeter = 2 * (width + height)
-
-   Area Formula:
-   area = width * height
+   This program will determine and display what geographic region in a major city has the least amount of reported car accidents last year.
 
    Input Validation:
-   - width must be > 0
-   - height must be > 0
+   - accidents must be > o
+   - program must reject invalid input and prompt again
 */
 
 #include <iostream>
 #include <iomanip>
 #include <limits>
+#include <string>
 
 using namespace std;
  /*
-     Function: getWidthHeight
-     Purpose: Prompts the user for the width and height of a rectangle.
-              Validating that both are greater than 0
+     Function: getRegInfo(string& regionName, int& accidents)
+     Purpose: Prompts the user for a region name and the number of accidents reported in that region
      Parameters:
-         - double& width: (output) receives the validated width
-         - double& height: (output) receives the validated height
+         - string& regionName: (output) receives the validated name
+         - int& accidents: (output) receives the validated number of accidents
      Preconditions:
         - none
      Postconditions:
-         - width > 0
-         - height > 0
-         - Validated values are returned to the caller cia reference parameters  
+         - accidents >= 0
+         - Validated values are returned via reference parameters  
  */
     
-    void getWidthHeight(double& width, double& height);
+    void getRegInfo(string& regionName, int& accidents);
     
   /*
-      Function: calcPerimeter(double width, double height)
-      Purpose: Calculates and returns the perimeter of a rectangle
+      Function: isLower(int value1, int value2)
+      Purpose: determines whether one accident count is less than or equal to another 
       Parameters: 
-         - double width: the rectangles width (> 0)
-         - double height: the rectangles height (> 0)
-         - int sides = 2: equal sides of the rectangle
+         - int value1: the first accident value
+         - int value2: the second accident value
       Preconditions:
-         - width and height have already been validated
+         - both values represented validated accident counts
       Postconditions:
-          - returns the calculated perimeter
+          - returns true if value1 <= value2
+          - returns false otherwise
   */
     
-    double calcPerimeter(double width, double height);
+    int isLower(int value1, int value2);
    
     /*
-       Function: calcArea(double width, double height)
-       Purpose: Calculates and returns the area of a rectangle
+       Function: showLowest(string regionName, int accidents)
+       Purpose: displays the name of the safest region and its number of accidents
        Parameters:
-         - double width: the rectangles width (> 0)
-         - double height: the rectangles height (> 0)
+         - string regionName: the safest region name
+         - int accidents: the accident counts of the safest region
        Preconditions: 
-          - width and height have already been validated
+          - regionName corresponds to the region with the lowest accident counts
        Postconditions:
-           - returns the calculated area
+           - results are written to the console
     */
     
-    double calcArea(double width, double height);
-
-    /// <summary>
-    /// Take user input
-    /// Check if number if greater than 0
-    /// Keep taking number until its greater than 0
-    /// </summary>
-    /// <returns></returns>
-    double validateUserInput();
+    void showLowest(string regionName, int accidents);
     
-    /*
-       Function: displayProperties(double perimeter, double area)
-       Purpose: displays the perimeter and area
-       Parameters:
-          - double displayProperties: the properties to display
-       Preconditions:
-          - valid perimeter and area values are provided
-       Postconditions:
-           - results are written to console
-    */
-
-    void displayProperties(double perimeter, double area);
   
     int main()
     {
-        cout << "Rectangle Properties Program\n";
+        string regionName, minRegion;
+        int accidents, minAccidents;
+        char again = 'Y';
 
-        char con;
+        cout << "Region with least amount of car accidents (enter region names)\n";
+        cout << "-------------------------------------------------------------\n";
 
-        do {
-            double width, height = 0, perimeter, area;
-            cout << "Enter a width for the rectangle\n";
-            width = validateUserInput();
-            cout << "Enter a height for the rectangle\n";
-            height = validateUserInput();
+        getRegInfo(regionName, accidents);
+        minRegion = regionName;
+        minAccidents = accidents;
 
-            getWidthHeight(width, height);
+        cout << "Press Y to put in more names: ";
+        cin >> again;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-            perimeter = calcPerimeter(width, height);
-            area = calcArea(width, height);
-
-            displayProperties(perimeter, area);
-            
-            
-
-            cout << "Do you want to continue? (y for yes)";
-
-            cin >> con;
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "\n";
-        } while (con == 'y');
-    }
-void getWidthHeight(double& width, double& height)
-{
-    
-}
-
-double validateUserInput()
-{
-    double width;
-    cout << "Please enter a number greater than 0 for the width: ";
-    cin >> width;
-    while (width < 0)
-    {
-        cout << "Number must be greater than 0";
-        cin >> width;
-
-    }
-    return width;
-
-    {
-        double height;
-        cout << "Please enter a number greater than 0 for height: ";
-        cin >> height;
-        while (height < 0)
+        while (again == 'Y' || again == 'y') 
         {
-            cout << "Number must be greater than 0";
-            cin >> height;
+            getRegInfo(regionName, accidents);
 
+            if (isLower(accidents, minAccidents)) 
+            {
+                minAccidents = accidents;
+                minRegion = regionName;
+            }
+
+            cout << "Press 'Y to put in more names: ";
+            cin >> again;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
         }
-        return height;
+
+        showLowest(minRegion, minAccidents);
+            return 0;
+    }
+void getRegInfo(string& regionName, int& accidents)
+{
+    cout << "\nEnter region name: ";
+    getline(cin, regionName);
+
+    //Reprompt if the user submits blank input
+    while (regionName.empty()) 
+    {
+        cout << "Region name is blank. Please reenter the region name: ";
+            getline(cin, regionName);
     }
 
+    //Accident validation 
+    while (true) 
+    {
+        cout << "Enter the number of accidents for \"" << regionName << "\": ";
+        cin >> accidents;
 
+        if (!cin)
+        {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid input. Please enter a number greater than 0\n";
+            continue;
+        }
+
+        if (accidents < 0) 
+        {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Accidents can't be less than 0. Please enter a different number.\n";
+            continue;
+        }
+
+        // After valid number please clear line
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        break;
+    }
 }
 
- double calcPerimeter(double width, double height)
+ int isLower(int value1, int value2)
 {
-     return 2 * (width + height);
+     return true;
 }
 
- double calcArea(double width, double height)
+ void showLowest(string regionName, int accidents)
 {
-    return width * height;
+     cout << "\nThe \"" << regionName << "\" region has the lowest car accidents reported last year.\n";
+     cout << "\nThere was \"" << accidents << "\" car accidents last year." << endl;
 }
 
- void displayProperties(double perimeter, double area)
- {
-     cout << setprecision(2) << fixed << showpoint;
-     cout << "The perimeter of the rectangle is " << perimeter << endl;
-     cout << "The area of the rectangle is " << area << endl;
- }
-// Run program: Ctrl + F5 or Debug > Start Without Debugging menu
-// Debug program: F5 or Debug > Start Debugging menu
-
-// Tips for Getting Started: 
-//   1. Use the Solution Explorer window to add/manage files
-//   2. Use the Team Explorer window to connect to source control
-//   3. Use the Output window to see build output and other messages
-//   4. Use the Error List window to view errors
-//   5. Go to Project > Add New Item to create new code files, or Project > Add Existing Item to add existing code files to the project
-//   6. In the future, to open this project again, go to File > Open > Project and select the .sln file
